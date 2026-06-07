@@ -1,0 +1,1614 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>斗地主 - Dou Di Zhu</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  background: linear-gradient(135deg, #1a5276, #0e3a23);
+  font-family: 'Microsoft YaHei', 'PingFang SC', sans-serif;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  user-select: none;
+  overflow: hidden;
+}
+
+.game-container {
+  width: 100vw;
+  height: 100vh;
+  max-width: 1200px;
+  max-height: 900px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ===== Top Bar ===== */
+.top-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 20px;
+  color: #f0d78c;
+  font-size: 14px;
+}
+
+.top-bar .title {
+  font-size: 22px;
+  font-weight: bold;
+  text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+  letter-spacing: 3px;
+}
+
+.top-bar .info {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+}
+
+.btn {
+  padding: 6px 16px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: bold;
+  transition: all 0.2s;
+  font-family: inherit;
+}
+
+.btn:hover { transform: scale(1.05); }
+.btn:active { transform: scale(0.95); }
+
+.btn-primary {
+  background: linear-gradient(135deg, #f0d78c, #d4a843);
+  color: #3d2b0a;
+}
+
+.btn-danger {
+  background: linear-gradient(135deg, #e74c3c, #c0392b);
+  color: #fff;
+}
+
+.btn-success {
+  background: linear-gradient(135deg, #2ecc71, #27ae60);
+  color: #fff;
+}
+
+.btn-warning {
+  background: linear-gradient(135deg, #f39c12, #e67e22);
+  color: #fff;
+}
+
+/* ===== Main Play Area ===== */
+.play-area {
+  flex: 1;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 10px 20px;
+}
+
+/* ===== Opponent Area ===== */
+.opponent-area {
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  height: 180px;
+}
+
+.opponent {
+  text-align: center;
+  color: #fff;
+  position: relative;
+}
+
+.opponent .avatar {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #667eea, #764ba2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28px;
+  margin: 0 auto 6px;
+  border: 3px solid #f0d78c;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+}
+
+.opponent.left .avatar {
+  background: linear-gradient(135deg, #e74c3c, #c0392b);
+}
+
+.opponent.right .avatar {
+  background: linear-gradient(135deg, #3498db, #2980b9);
+}
+
+.opponent .name {
+  font-size: 14px;
+  font-weight: bold;
+  margin-bottom: 2px;
+}
+
+.opponent .card-count {
+  font-size: 12px;
+  color: #ccc;
+}
+
+.opponent .role-badge {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 10px;
+  font-size: 11px;
+  font-weight: bold;
+  margin-top: 4px;
+}
+
+.role-badge.landlord {
+  background: #e74c3c;
+  color: #fff;
+}
+
+.role-badge.farmer {
+  background: #27ae60;
+  color: #fff;
+}
+
+.opponent .played-cards {
+  display: flex;
+  justify-content: center;
+  gap: 2px;
+  margin-top: 8px;
+  min-height: 24px;
+}
+
+.opponent .played-cards .mini-card {
+  width: 18px;
+  height: 26px;
+  background: #fff;
+  border-radius: 2px;
+  font-size: 11px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #333;
+  font-weight: bold;
+  border: 1px solid #ddd;
+}
+
+.mini-card.red { color: #e74c3c; }
+.mini-card.black { color: #333; }
+
+.opponent .pass-text {
+  color: #f39c12;
+  font-size: 14px;
+  font-weight: bold;
+  animation: fadeIn 0.3s;
+}
+
+/* ===== Center Area ===== */
+.center-area {
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  height: 120px;
+  position: relative;
+}
+
+.played-zone {
+  width: 200px;
+  min-height: 80px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 3px;
+}
+
+.played-zone .played-label {
+  color: #aaa;
+  font-size: 12px;
+  position: absolute;
+  top: -16px;
+}
+
+.landlord-cards {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  gap: 4px;
+  background: rgba(0,0,0,0.2);
+  padding: 8px 12px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.landlord-cards:hover {
+  background: rgba(255,255,255,0.1);
+}
+
+.landlord-cards .mini-card {
+  width: 22px;
+  height: 32px;
+  background: #fff;
+  border-radius: 3px;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #333;
+  font-weight: bold;
+  border: 1px solid #ddd;
+}
+
+/* ===== Message Area ===== */
+.message-area {
+  text-align: center;
+  height: 30px;
+  line-height: 30px;
+}
+
+.message-area .msg {
+  display: inline-block;
+  padding: 4px 20px;
+  border-radius: 15px;
+  background: rgba(0,0,0,0.5);
+  color: #f0d78c;
+  font-size: 14px;
+  font-weight: bold;
+  animation: fadeIn 0.3s;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(-10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ===== Player Hand ===== */
+.player-area {
+  padding: 0 20px 10px;
+}
+
+.player-info {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+  color: #fff;
+}
+
+.player-info .name {
+  font-size: 15px;
+  font-weight: bold;
+}
+
+.player-hand {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  min-height: 100px;
+  padding: 10px 0;
+  flex-wrap: wrap;
+}
+
+/* ===== Cards ===== */
+.card {
+  width: 62px;
+  height: 90px;
+  background: #fff;
+  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 4px 6px;
+  margin: 0 -6px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  border: 2px solid #ddd;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+  position: relative;
+}
+
+.card:hover {
+  transform: translateY(-8px);
+  box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+  z-index: 10;
+}
+
+.card.selected {
+  transform: translateY(-18px);
+  border-color: #f0d78c;
+  box-shadow: 0 8px 25px rgba(240,215,140,0.5);
+  z-index: 10;
+}
+
+.card.red { color: #e74c3c; }
+.card.black { color: #333; }
+
+.card .rank {
+  font-size: 18px;
+  font-weight: bold;
+  line-height: 1;
+}
+
+.card .suit {
+  font-size: 20px;
+  line-height: 1;
+  margin-top: 2px;
+}
+
+.card .center-suit {
+  font-size: 32px;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  opacity: 0.3;
+}
+
+/* ===== Action Buttons ===== */
+.action-bar {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  padding: 10px;
+}
+
+.action-bar .btn {
+  padding: 10px 28px;
+  font-size: 16px;
+  min-width: 90px;
+}
+
+.action-bar .btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* ===== Bidding Panel ===== */
+.bidding-panel {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: rgba(0,0,0,0.9);
+  border: 2px solid #f0d78c;
+  border-radius: 16px;
+  padding: 30px 40px;
+  text-align: center;
+  z-index: 100;
+  animation: fadeIn 0.3s;
+}
+
+.bidding-panel h3 {
+  color: #f0d78c;
+  font-size: 22px;
+  margin-bottom: 20px;
+}
+
+.bidding-panel .bid-btns {
+  display: flex;
+  gap: 16px;
+  justify-content: center;
+}
+
+.bidding-panel .btn {
+  padding: 12px 30px;
+  font-size: 18px;
+}
+
+/* ===== Game Over ===== */
+.game-over-overlay {
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0,0,0,0.8);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 200;
+  animation: fadeIn 0.5s;
+}
+
+.game-over-box {
+  background: linear-gradient(135deg, #1a1a2e, #16213e);
+  border: 3px solid #f0d78c;
+  border-radius: 20px;
+  padding: 40px 50px;
+  text-align: center;
+  color: #fff;
+}
+
+.game-over-box h2 {
+  font-size: 32px;
+  margin-bottom: 12px;
+}
+
+.game-over-box .win { color: #f0d78c; }
+.game-over-box .lose { color: #e74c3c; }
+
+.game-over-box .detail {
+  color: #ccc;
+  font-size: 16px;
+  margin-bottom: 20px;
+}
+
+/* ===== Responsive ===== */
+@media (max-width: 768px) {
+  .card {
+    width: 42px;
+    height: 64px;
+    margin: 0 -4px;
+    padding: 2px 3px;
+    border-radius: 5px;
+  }
+  .card .rank { font-size: 13px; }
+  .card .suit { font-size: 14px; }
+  .card .center-suit { font-size: 22px; }
+  .card.selected { transform: translateY(-12px); }
+  .card:hover { transform: translateY(-6px); }
+  .opponent-area { height: 120px; }
+  .opponent .avatar { width: 40px; height: 40px; font-size: 20px; }
+  .action-bar .btn { padding: 8px 18px; font-size: 14px; }
+}
+
+/* Card back design */
+.card-back {
+  background: linear-gradient(135deg, #2c3e50, #3498db);
+  border: 2px solid #2980b9;
+  position: relative;
+  overflow: hidden;
+}
+
+.card-back::after {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  border: 2px solid rgba(255,255,255,0.3);
+  border-radius: 4px;
+}
+
+/* Tooltip */
+.tooltip {
+  position: absolute;
+  background: rgba(0,0,0,0.85);
+  color: #f0d78c;
+  padding: 6px 12px;
+  border-radius: 6px;
+  font-size: 12px;
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: 50;
+  animation: fadeIn 0.2s;
+}
+</style>
+</head>
+<body>
+
+<div class="game-container" id="gameContainer">
+  <!-- Top Bar -->
+  <div class="top-bar">
+    <div class="title">🃏 斗地主</div>
+    <div class="info">
+      <span id="roundInfo">第 1 局</span>
+      <span id="scoreInfo">积分: 0</span>
+      <button class="btn btn-warning" onclick="restartGame()">🔄 重新开始</button>
+    </div>
+  </div>
+
+  <!-- Opponent Areas -->
+  <div class="opponent-area">
+    <div class="opponent left" id="opponentLeft">
+      <div class="avatar">🤖</div>
+      <div class="name">电脑A</div>
+      <div class="card-count" id="leftCardCount">剩余: 17 张</div>
+      <div class="role-badge farmer" id="leftRole" style="display:none">农民</div>
+      <div class="played-cards" id="leftPlayed"></div>
+    </div>
+
+    <div class="opponent right" id="opponentRight">
+      <div class="avatar">🤖</div>
+      <div class="name">电脑B</div>
+      <div class="card-count" id="rightCardCount">剩余: 17 张</div>
+      <div class="role-badge farmer" id="rightRole" style="display:none">农民</div>
+      <div class="played-cards" id="rightPlayed"></div>
+    </div>
+  </div>
+
+  <!-- Center Play Area -->
+  <div class="center-area">
+    <div class="played-zone" id="zoneLeft"></div>
+    <div class="landlord-cards" id="landlordCardsZone" style="display:none;"></div>
+    <div class="played-zone" id="zoneRight"></div>
+  </div>
+
+  <!-- Message -->
+  <div class="message-area">
+    <span class="msg" id="message">请叫地主</span>
+  </div>
+
+  <!-- Player Area -->
+  <div class="player-area">
+    <div class="player-info">
+      <span class="name">👤 你</span>
+      <span id="playerRole" style="display:none"></span>
+    </div>
+    <div class="player-hand" id="playerHand"></div>
+    <div class="action-bar">
+      <button class="btn btn-danger" id="btnPass" disabled onclick="playerPass()">不出</button>
+      <button class="btn btn-warning" id="btnHint" disabled onclick="showHint()">💡 提示</button>
+      <button class="btn btn-success" id="btnPlay" disabled onclick="playerPlay()">出牌</button>
+    </div>
+  </div>
+
+  <!-- Bidding Panel -->
+  <div class="bidding-panel" id="biddingPanel">
+    <h3>🏆 请叫地主</h3>
+    <div class="bid-btns">
+      <button class="btn btn-danger" onclick="playerBid(0)">不叫</button>
+      <button class="btn btn-warning" onclick="playerBid(1)">1 分</button>
+      <button class="btn btn-warning" onclick="playerBid(2)">2 分</button>
+      <button class="btn btn-success" onclick="playerBid(3)">3 分</button>
+    </div>
+  </div>
+
+  <!-- Game Over Overlay -->
+  <div class="game-over-overlay" id="gameOverOverlay" style="display:none;">
+    <div class="game-over-box">
+      <h2 id="gameOverTitle"></h2>
+      <div class="detail" id="gameOverDetail"></div>
+      <button class="btn btn-primary" onclick="restartGame()" style="font-size:18px;padding:12px 36px;">
+        🔄 再来一局
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// 斗地主 Game Engine
+// ============================================================
+
+const SUITS = ['♠','♥','♦','♣'];
+const RANKS = ['3','4','5','6','7','8','9','10','J','Q','K','A','2'];
+const RED_SUITS = ['♥','♦'];
+
+// Card value for comparison: 3=3, 4=4, ..., K=13, A=14, 2=15, Small Joker=16, Big Joker=17
+function cardValue(rank) {
+  const map = { '3':3,'4':4,'5':5,'6':6,'7':7,'8':8,'9':9,'10':10,'J':11,'Q':12,'K':13,'A':14,'2':15,'🃏':16,'👑':17 };
+  return map[rank] || 0;
+}
+
+function createDeck() {
+  const deck = [];
+  for (const suit of SUITS) {
+    for (const rank of RANKS) {
+      deck.push({ suit, rank, value: cardValue(rank), id: `${rank}${suit}` });
+    }
+  }
+  deck.push({ suit: '🃏', rank: '🃏', value: 16, id: 'smallJoker' }); // Small joker
+  deck.push({ suit: '👑', rank: '👑', value: 17, id: 'bigJoker' });   // Big joker
+  return deck;
+}
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+// Sort cards by value descending (highest first for display)
+function sortCards(cards) {
+  return [...cards].sort((a, b) => {
+    if (a.value !== b.value) return b.value - a.value;
+    // Sort suits: ♠ ♥ ♦ ♣
+    const suitOrder = { '♠':0, '♥':1, '♦':2, '♣':3, '🃏':4, '👑':5 };
+    return (suitOrder[a.suit] || 0) - (suitOrder[b.suit] || 0);
+  });
+}
+
+// ============================================================
+// Hand Type Detection
+// ============================================================
+
+function getHandType(cards) {
+  if (!cards || cards.length === 0) return null;
+  const n = cards.length;
+  const vals = cards.map(c => c.value).sort((a,b) => a-b);
+  const groups = {};
+  vals.forEach(v => { groups[v] = (groups[v] || 0) + 1; });
+  const entries = Object.entries(groups).map(([v,c]) => [parseInt(v), c]).sort((a,b) => a[0]-b[0]);
+  const groupCounts = entries.map(e => e[1]).sort((a,b) => b-a);
+
+  // Rocket: both jokers
+  if (n === 2 && vals[0] === 16 && vals[1] === 17) {
+    return { type: 'rocket', weight: 1000 };
+  }
+
+  // Bomb: 4 of a kind
+  if (n === 4 && groupCounts[0] === 4) {
+    return { type: 'bomb', weight: entries[0][0] };
+  }
+
+  // Single
+  if (n === 1) {
+    return { type: 'single', weight: vals[0] };
+  }
+
+  // Pair
+  if (n === 2 && groupCounts[0] === 2) {
+    return { type: 'pair', weight: entries[0][0] };
+  }
+
+  // Triple (no kicker)
+  if (n === 3 && groupCounts[0] === 3) {
+    return { type: 'triple', weight: entries[0][0] };
+  }
+
+  // Triple + 1 (three with single kicker)
+  if (n === 4 && groupCounts[0] === 3 && groupCounts[1] === 1) {
+    const tripleVal = entries.find(e => e[1] === 3)[0];
+    return { type: 'triple_one', weight: tripleVal };
+  }
+
+  // Triple + pair (full house)
+  if (n === 5 && groupCounts[0] === 3 && groupCounts[1] === 2) {
+    const tripleVal = entries.find(e => e[1] === 3)[0];
+    return { type: 'triple_pair', weight: tripleVal };
+  }
+
+  // Straight: 5+ consecutive singles (3 to A, no 2 or jokers)
+  if (n >= 5) {
+    const uniqueVals = [...new Set(vals)].sort((a,b) => a-b);
+    if (uniqueVals.length === n) {
+      let isStraight = true;
+      for (let i = 1; i < uniqueVals.length; i++) {
+        if (uniqueVals[i] !== uniqueVals[i-1] + 1) { isStraight = false; break; }
+      }
+      if (isStraight && uniqueVals[uniqueVals.length-1] <= 14) { // Max A (14), no 2
+        return { type: 'straight', weight: uniqueVals[0], len: n };
+      }
+    }
+  }
+
+  // Straight pairs: 3+ consecutive pairs
+  if (n >= 6 && n % 2 === 0) {
+    const pairVals = entries.filter(e => e[1] >= 2).map(e => e[0]).sort((a,b) => a-b);
+    const pairCount = n / 2;
+    if (pairVals.length === pairCount) {
+      let isConsec = true;
+      for (let i = 1; i < pairVals.length; i++) {
+        if (pairVals[i] !== pairVals[i-1] + 1) { isConsec = false; break; }
+      }
+      if (isConsec && pairVals[pairVals.length-1] <= 14) {
+        // Verify each pair value appears exactly twice
+        const allPairsExact = entries.filter(e => e[1] >= 2).every(e => e[1] === 2);
+        if (allPairsExact) {
+          return { type: 'straight_pairs', weight: pairVals[0], len: pairCount };
+        }
+      }
+    }
+  }
+
+  // Airplane (consecutive triples) without kickers
+  if (n >= 6) {
+    const tripleVals = entries.filter(e => e[1] >= 3).map(e => e[0]).sort((a,b) => a-b);
+    if (tripleVals.length >= 2) {
+      // Check if triples are consecutive
+      let consecTriples = [];
+      let current = [tripleVals[0]];
+      for (let i = 1; i < tripleVals.length; i++) {
+        if (tripleVals[i] === tripleVals[i-1] + 1) {
+          current.push(tripleVals[i]);
+        } else {
+          if (current.length >= 2) consecTriples = current;
+          current = [tripleVals[i]];
+        }
+      }
+      if (current.length >= 2) consecTriples = current;
+
+      if (consecTriples.length >= 2) {
+        const tripleCount = consecTriples.length;
+        const baseCards = tripleCount * 3;
+        const kickerCount = n - baseCards;
+
+        if (kickerCount === 0) {
+          return { type: 'airplane', weight: consecTriples[0], len: tripleCount };
+        }
+        if (kickerCount === tripleCount) {
+          // Airplane + singles
+          return { type: 'airplane_single', weight: consecTriples[0], len: tripleCount };
+        }
+        if (kickerCount === tripleCount * 2) {
+          // Check if kickers are all pairs
+          const kickerEntries = entries.filter(e => !consecTriples.includes(e[0]));
+          const allPairs = kickerEntries.every(e => e[1] === 2);
+          if (allPairs && kickerEntries.length === tripleCount) {
+            return { type: 'airplane_pair', weight: consecTriples[0], len: tripleCount };
+          }
+        }
+        if (kickerCount === tripleCount) {
+          return { type: 'airplane_single', weight: consecTriples[0], len: tripleCount };
+        }
+      }
+    }
+  }
+
+  // Four + 2 singles (bomb with kickers)
+  if (n === 6 && groupCounts[0] === 4) {
+    const fourVal = entries.find(e => e[1] === 4)[0];
+    return { type: 'four_two', weight: fourVal };
+  }
+
+  // Four + 2 pairs
+  if (n === 8 && groupCounts[0] === 4) {
+    const fourVal = entries.find(e => e[1] === 4)[0];
+    const others = entries.filter(e => e[0] !== fourVal);
+    if (others.length === 2 && others.every(e => e[1] === 2)) {
+      return { type: 'four_two_pair', weight: fourVal };
+    }
+  }
+
+  return null;
+}
+
+function canBeat(myType, lastType) {
+  if (!lastType) return true; // Free play
+
+  // Rocket beats everything
+  if (myType.type === 'rocket') return true;
+  if (lastType.type === 'rocket') return false;
+
+  // Bomb beats non-bomb
+  if (myType.type === 'bomb' && lastType.type !== 'bomb' && lastType.type !== 'rocket') return true;
+  if (lastType.type === 'bomb' && myType.type !== 'bomb') return false;
+
+  // Same type comparison
+  const sameType = ['single','pair','triple','triple_one','triple_pair','straight','straight_pairs',
+                     'airplane','airplane_single','airplane_pair','four_two','four_two_pair','bomb'];
+
+  if (myType.type === lastType.type) {
+    if (myType.type === 'straight' || myType.type === 'straight_pairs' ||
+        myType.type === 'airplane' || myType.type === 'airplane_single' || myType.type === 'airplane_pair') {
+      if (myType.len !== lastType.len) return false;
+    }
+    return myType.weight > lastType.weight;
+  }
+
+  return false;
+}
+
+// ============================================================
+// AI Logic
+// ============================================================
+
+function findAllPlays(hand) {
+  const plays = [];
+  const n = hand.length;
+  const byValue = {};
+  hand.forEach(c => {
+    if (!byValue[c.value]) byValue[c.value] = [];
+    byValue[c.value].push(c);
+  });
+
+  // Singles
+  hand.forEach(c => plays.push([c]));
+
+  // Pairs
+  for (const [v, cards] of Object.entries(byValue)) {
+    if (cards.length >= 2) {
+      plays.push(cards.slice(0, 2));
+    }
+  }
+
+  // Triples
+  for (const [v, cards] of Object.entries(byValue)) {
+    if (cards.length >= 3) {
+      plays.push(cards.slice(0, 3));
+    }
+  }
+
+  // Triple + 1
+  for (const [v, cards] of Object.entries(byValue)) {
+    if (cards.length >= 3) {
+      const triple = cards.slice(0, 3);
+      for (const [v2, cards2] of Object.entries(byValue)) {
+        if (v2 !== v) {
+          plays.push([...triple, cards2[0]]);
+        }
+      }
+    }
+  }
+
+  // Triple + pair
+  for (const [v, cards] of Object.entries(byValue)) {
+    if (cards.length >= 3) {
+      const triple = cards.slice(0, 3);
+      for (const [v2, cards2] of Object.entries(byValue)) {
+        if (v2 !== v && cards2.length >= 2) {
+          plays.push([...triple, ...cards2.slice(0, 2)]);
+        }
+      }
+    }
+  }
+
+  // Bombs
+  for (const [v, cards] of Object.entries(byValue)) {
+    if (cards.length === 4) {
+      plays.push([...cards]);
+    }
+  }
+
+  // Rocket
+  if (byValue[16] && byValue[17]) {
+    plays.push([byValue[16][0], byValue[17][0]]);
+  }
+
+  // Straights (5+ consecutive singles, value <= 14 i.e. A)
+  for (let start = 3; start <= 10; start++) {
+    for (let len = 5; len <= 14 - start + 1; len++) {
+      const straightCards = [];
+      let valid = true;
+      for (let v = start; v < start + len; v++) {
+        if (v > 14 || !byValue[v]) { valid = false; break; }
+        straightCards.push(byValue[v][0]);
+      }
+      if (valid && straightCards.length === len) {
+        plays.push(straightCards);
+      }
+    }
+  }
+
+  // Straight pairs (3+ consecutive pairs)
+  for (let start = 3; start <= 12; start++) {
+    for (let len = 3; len <= 14 - start + 1; len++) {
+      const pairCards = [];
+      let valid = true;
+      for (let v = start; v < start + len; v++) {
+        if (v > 14 || !byValue[v] || byValue[v].length < 2) { valid = false; break; }
+        pairCards.push(...byValue[v].slice(0, 2));
+      }
+      if (valid && pairCards.length === len * 2) {
+        plays.push(pairCards);
+      }
+    }
+  }
+
+  // Airplane (consecutive triples)
+  const tripleValues = Object.entries(byValue).filter(([v, c]) => c.length >= 3).map(([v]) => parseInt(v)).sort((a,b)=>a-b);
+  for (let i = 0; i < tripleValues.length; i++) {
+    for (let j = i + 1; j < tripleValues.length; j++) {
+      let isConsec = true;
+      for (let k = i + 1; k <= j; k++) {
+        if (tripleValues[k] !== tripleValues[k-1] + 1) { isConsec = false; break; }
+      }
+      if (isConsec && tripleValues[j] <= 14) {
+        const len = j - i + 1;
+        const triples = tripleValues.slice(i, j + 1);
+        const tripleCards = triples.flatMap(v => byValue[v].slice(0, 3));
+        plays.push(tripleCards);
+
+        // With single kickers
+        const others = hand.filter(c => !tripleCards.some(tc => tc.id === c.id));
+        if (others.length >= len) {
+          const kickers = others.slice(0, len);
+          plays.push([...tripleCards, ...kickers]);
+        }
+
+        // With pair kickers
+        const otherPairs = Object.entries(byValue)
+          .filter(([v]) => !triples.includes(parseInt(v)))
+          .filter(([v, c]) => c.length >= 2);
+        if (otherPairs.length >= len) {
+          const pk = otherPairs.slice(0, len).flatMap(([v, c]) => c.slice(0, 2));
+          plays.push([...tripleCards, ...pk]);
+        }
+      }
+    }
+  }
+
+  // Four + 2 singles
+  for (const [v, cards] of Object.entries(byValue)) {
+    if (cards.length === 4) {
+      const others = hand.filter(c => c.value !== parseInt(v));
+      if (others.length >= 2) {
+        plays.push([...cards, others[0], others[1]]);
+      }
+    }
+  }
+
+  // Four + 2 pairs
+  for (const [v, cards] of Object.entries(byValue)) {
+    if (cards.length === 4) {
+      const otherPairs = Object.entries(byValue)
+        .filter(([v2]) => v2 !== v)
+        .filter(([v2, c2]) => c2.length >= 2);
+      if (otherPairs.length >= 2) {
+        plays.push([...cards, ...otherPairs[0][1].slice(0,2), ...otherPairs[1][1].slice(0,2)]);
+      }
+    }
+  }
+
+  // Deduplicate
+  const seen = new Set();
+  return plays.filter(play => {
+    const key = play.map(c => c.id).sort().join(',');
+    if (seen.has(key)) return false;
+    seen.add(key);
+    const ht = getHandType(play);
+    return ht !== null;
+  }).map(play => ({ cards: play, type: getHandType(play) }));
+}
+
+function aiChoosePlay(hand, lastPlay, isPartner) {
+  const allPlays = findAllPlays(hand);
+
+  if (!lastPlay) {
+    // Free play - lead with something reasonable
+    // Prefer singles, pairs, triples to reduce hand complexity
+    const singles = allPlays.filter(p => p.type.type === 'single').sort((a,b) => a.type.weight - b.type.weight);
+    const pairs = allPlays.filter(p => p.type.type === 'pair').sort((a,b) => a.type.weight - b.type.weight);
+    const triples = allPlays.filter(p => p.type.type === 'triple').sort((a,b) => a.type.weight - b.type.weight);
+    const tripleOnes = allPlays.filter(p => p.type.type === 'triple_one').sort((a,b) => a.type.weight - b.type.weight);
+
+    // Lead with lowest single
+    if (singles.length > 0 && hand.length <= 5) {
+      // Try to finish - play highest if close to winning
+      if (singles.length === hand.length) {
+        return singles[singles.length - 1];
+      }
+    }
+
+    // Don't lead with bombs unless necessary
+    const nonBombs = allPlays.filter(p => p.type.type !== 'bomb' && p.type.type !== 'rocket');
+
+    // Prefer triple+1 or pair to lead
+    if (tripleOnes.length > 0) return tripleOnes[0];
+    if (pairs.length > 0) return pairs[0];
+    if (singles.length > 0) return singles[0];
+    return nonBombs[0] || allPlays[0];
+  }
+
+  // We need to beat lastPlay
+  const beatable = allPlays.filter(p => canBeat(p.type, lastPlay.type));
+
+  if (beatable.length === 0) return null; // Pass
+
+  // If partner played last, tend to pass
+  if (isPartner) {
+    // Only play if we have a bomb and can finish soon, or partner is about to win
+    const nonBombs = beatable.filter(p => p.type.type !== 'bomb' && p.type.type !== 'rocket');
+    if (nonBombs.length > 0 && hand.length > 4) return null; // Pass and let partner win
+    // If we're close to winning, play
+    if (hand.length <= 4) {
+      return beatable[beatable.length - 1]; // Play highest to try to win
+    }
+    return null;
+  }
+
+  // Don't use bombs unless necessary or close to winning
+  const nonBombs = beatable.filter(p => p.type.type !== 'bomb' && p.type.type !== 'rocket');
+  let chosen = nonBombs.length > 0 ? nonBombs[0] : beatable[0];
+
+  // If we're close to winning, play highest
+  if (hand.length - chosen.cards.length <= 2) {
+    // Try to finish
+    const finish = beatable.reduce((best, p) => {
+      const remaining = hand.length - p.cards.length;
+      if (remaining < best.remaining) return { p, remaining };
+      return best;
+    }, { p: beatable[0], remaining: Infinity });
+    return finish.p;
+  }
+
+  return chosen || null;
+}
+
+// ============================================================
+// Game State
+// ============================================================
+
+let gameState = {
+  players: [[], [], []],       // 0 = human, 1 = AI left, 2 = AI right
+  landlordCards: [],           // The 3 extra cards
+  landlord: -1,                // Index of landlord
+  currentPlayer: 0,
+  lastPlay: null,             // { cards, type, player }
+  lastPlayPlayer: -1,
+  passCount: 0,
+  round: 1,
+  score: 0,
+  biddingRound: 0,
+  currentBidder: 0,
+  highestBid: 0,
+  highestBidder: -1,
+  phase: 'bidding',           // 'bidding', 'playing', 'gameover'
+  selectedCards: [],
+  playedThisRound: [],        // Cards played by current player
+  consecutivePasses: {},       // Track consecutive passes per player for reset detection
+};
+
+function initGame() {
+  const deck = shuffle(createDeck());
+  gameState.players = [
+    sortCards(deck.slice(0, 17)),
+    sortCards(deck.slice(17, 34)),
+    sortCards(deck.slice(34, 51)),
+  ];
+  gameState.landlordCards = deck.slice(51, 54);
+  gameState.landlord = -1;
+  gameState.currentPlayer = Math.floor(Math.random() * 3);
+  gameState.lastPlay = null;
+  gameState.lastPlayPlayer = -1;
+  gameState.passCount = 0;
+  gameState.biddingRound = 0;
+  gameState.currentBidder = gameState.currentPlayer;
+  gameState.highestBid = 0;
+  gameState.highestBidder = -1;
+  gameState.phase = 'bidding';
+  gameState.selectedCards = [];
+  gameState.playedThisRound = [];
+  gameState.consecutivePasses = {};
+
+  updateUI();
+  startBidding();
+}
+
+function startBidding() {
+  gameState.phase = 'bidding';
+  updateUI();
+  processBidding();
+}
+
+function processBidding() {
+  if (gameState.biddingRound >= 3) {
+    // All three players have bid
+    if (gameState.highestBidder >= 0) {
+      setLandlord(gameState.highestBidder);
+    } else {
+      // No one bid, redeal
+      showMessage('没人叫地主，重新发牌...');
+      setTimeout(() => initGame(), 1500);
+    }
+    return;
+  }
+
+  const bidder = gameState.currentBidder;
+
+  if (bidder === 0) {
+    // Human player - show bidding panel
+    document.getElementById('biddingPanel').style.display = 'block';
+    showMessage('请叫地主');
+  } else {
+    // AI bidding
+    setTimeout(() => {
+      aiBid(bidder);
+    }, 800 + Math.random() * 600);
+  }
+}
+
+function aiBid(playerIdx) {
+  const hand = gameState.players[playerIdx];
+  // AI bidding logic: evaluate hand strength
+  const strength = evaluateHandStrength(hand);
+  let bid = 0;
+
+  if (gameState.highestBid === 0) {
+    // First bidder - bid if hand is decent
+    if (strength > 55) bid = 3;
+    else if (strength > 45) bid = 2;
+    else if (strength > 35) bid = 1;
+  } else if (gameState.highestBid < 3) {
+    // Outbid if hand is strong enough
+    if (strength > 60 && gameState.highestBid < 3) bid = Math.min(gameState.highestBid + 1, 3);
+    else if (strength > 50 && gameState.highestBid < 2) bid = gameState.highestBid + 1;
+  }
+
+  if (bid > gameState.highestBid) {
+    gameState.highestBid = bid;
+    gameState.highestBidder = playerIdx;
+  }
+
+  const names = ['你', '电脑A', '电脑B'];
+  showMessage(`${names[playerIdx]}: ${bid > 0 ? '叫 ' + bid + ' 分' : '不叫'}`);
+  updateUI();
+
+  advanceBidding();
+}
+
+function playerBid(bid) {
+  document.getElementById('biddingPanel').style.display = 'none';
+
+  if (bid > gameState.highestBid) {
+    gameState.highestBid = bid;
+    gameState.highestBidder = 0;
+  }
+
+  showMessage(`你: ${bid > 0 ? '叫 ' + bid + ' 分' : '不叫'}`);
+  advanceBidding();
+}
+
+function advanceBidding() {
+  gameState.biddingRound++;
+  gameState.currentBidder = (gameState.currentBidder + 1) % 3;
+  processBidding();
+}
+
+function setLandlord(playerIdx) {
+  gameState.landlord = playerIdx;
+  gameState.phase = 'playing';
+
+  // Give landlord cards to the landlord
+  gameState.players[playerIdx] = sortCards([...gameState.players[playerIdx], ...gameState.landlordCards]);
+
+  const names = ['你', '电脑A', '电脑B'];
+  document.getElementById('landlordCardsZone').style.display = 'flex';
+  document.getElementById('landlordCardsZone').innerHTML =
+    gameState.landlordCards.map(c => cardToMiniHTML(c)).join('');
+
+  showMessage(`${names[playerIdx]} 是地主！`);
+
+  // Update roles
+  updateUI();
+
+  // Start playing
+  gameState.currentPlayer = playerIdx;
+  setTimeout(() => {
+    document.getElementById('landlordCardsZone').style.display = 'none';
+    startTurn();
+  }, 2000);
+}
+
+function evaluateHandStrength(hand) {
+  let score = 0;
+  const byValue = {};
+  hand.forEach(c => {
+    if (!byValue[c.value]) byValue[c.value] = 0;
+    byValue[c.value]++;
+  });
+
+  // Count bombs
+  let bombs = 0;
+  for (const [v, count] of Object.entries(byValue)) {
+    if (count === 4) bombs++;
+    if (parseInt(v) === 16 && byValue[17]) bombs++; // Rocket
+  }
+  score += bombs * 15;
+
+  // Count high cards
+  for (const c of hand) {
+    if (c.value >= 15) score += 5; // 2
+    if (c.value >= 14) score += 4; // A
+    if (c.value >= 13) score += 2; // K
+  }
+
+  // Count pairs and triples
+  let pairs = 0, triples = 0;
+  for (const [v, count] of Object.entries(byValue)) {
+    if (count === 2) pairs++;
+    if (count === 3) triples++;
+  }
+  score += pairs * 2 + triples * 5;
+
+  // Check for straights
+  const vals = Object.keys(byValue).map(Number).sort((a,b) => a-b);
+  let maxConsec = 1, current = 1;
+  for (let i = 1; i < vals.length; i++) {
+    if (vals[i] === vals[i-1] + 1) {
+      current++;
+      maxConsec = Math.max(maxConsec, current);
+    } else {
+      current = 1;
+    }
+  }
+  score += maxConsec * 3;
+
+  return score;
+}
+
+// ============================================================
+// Turn Management
+// ============================================================
+
+function startTurn() {
+  const cp = gameState.currentPlayer;
+
+  // Check if game is over
+  for (let i = 0; i < 3; i++) {
+    if (gameState.players[i].length === 0) {
+      endGame(i);
+      return;
+    }
+  }
+
+  // Check if only one player hasn't passed (everyone else passed)
+  // Get the last player who actually played
+  if (gameState.passCount >= 2 && gameState.lastPlayPlayer >= 0) {
+    // Reset - the last player who played gets to lead freely
+    gameState.passCount = 0;
+    gameState.currentPlayer = gameState.lastPlayPlayer;
+    gameState.lastPlay = null;
+    gameState.lastPlayPlayer = -1;
+    showMessage('新一轮，' + getPlayerName(gameState.currentPlayer) + ' 出牌');
+    updateUI();
+    if (gameState.currentPlayer !== 0) {
+      setTimeout(() => aiTurn(), 800);
+    } else {
+      enablePlayerActions(true);
+    }
+    return;
+  }
+
+  updateUI();
+  showMessage(getPlayerName(cp) + ' 出牌');
+
+  if (cp === 0) {
+    enablePlayerActions(true);
+  } else {
+    enablePlayerActions(false);
+    setTimeout(() => aiTurn(), 800 + Math.random() * 600);
+  }
+}
+
+function aiTurn() {
+  const cp = gameState.currentPlayer;
+  const hand = gameState.players[cp];
+  const isPartner = gameState.landlord >= 0 &&
+    cp !== gameState.landlord &&
+    gameState.lastPlayPlayer >= 0 &&
+    gameState.lastPlayPlayer !== gameState.landlord &&
+    gameState.lastPlayPlayer !== cp;
+
+  const lastPlay = gameState.lastPlay;
+  const result = aiChoosePlay(hand, lastPlay, isPartner);
+
+  if (!result) {
+    // Pass
+    gameState.passCount++;
+    const names = ['你', '电脑A', '电脑B'];
+    showMessage(`${names[cp]}: 不出`);
+    highlightPass(cp);
+    updateUI();
+  } else {
+    // Play cards
+    const playType = getHandType(result.cards);
+    gameState.players[cp] = hand.filter(c => !result.cards.some(rc => rc.id === c.id));
+    gameState.lastPlay = { cards: result.cards, type: playType, player: cp };
+    gameState.lastPlayPlayer = cp;
+    gameState.passCount = 0;
+    showPlayedCards(cp, result.cards);
+    showMessage(`${getPlayerName(cp)}: ${handTypeName(playType)}`);
+  }
+
+  updateUI();
+
+  // Next player
+  gameState.currentPlayer = (cp + 1) % 3;
+  setTimeout(() => startTurn(), 1000);
+}
+
+function playerPlay() {
+  if (gameState.currentPlayer !== 0) return;
+
+  const selected = gameState.selectedCards;
+  if (selected.length === 0) return;
+
+  const handType = getHandType(selected);
+  if (!handType) {
+    showMessage('无效的牌型！');
+    return;
+  }
+
+  if (gameState.lastPlay && gameState.lastPlayPlayer !== 0) {
+    if (!canBeat(handType, gameState.lastPlay.type)) {
+      showMessage('打不过，请重新选择或不出');
+      return;
+    }
+  }
+
+  // Play is valid
+  gameState.players[0] = gameState.players[0].filter(c => !selected.some(sc => sc.id === c.id));
+  gameState.lastPlay = { cards: [...selected], type: handType, player: 0 };
+  gameState.lastPlayPlayer = 0;
+  gameState.passCount = 0;
+  gameState.selectedCards = [];
+  showPlayedCards(0, selected);
+  showMessage('你: ' + handTypeName(handType));
+
+  enablePlayerActions(false);
+  updateUI();
+
+  // Check win
+  if (gameState.players[0].length === 0) {
+    setTimeout(() => endGame(0), 500);
+    return;
+  }
+
+  gameState.currentPlayer = 1;
+  setTimeout(() => startTurn(), 1000);
+}
+
+function playerPass() {
+  if (gameState.currentPlayer !== 0) return;
+  if (!gameState.lastPlay || gameState.lastPlayPlayer === 0) {
+    showMessage('你必须出牌！');
+    return;
+  }
+
+  gameState.passCount++;
+  gameState.selectedCards = [];
+  showMessage('你: 不出');
+  highlightPass(0);
+  enablePlayerActions(false);
+  updateUI();
+
+  gameState.currentPlayer = 1;
+  setTimeout(() => startTurn(), 800);
+}
+
+function showHint() {
+  if (gameState.currentPlayer !== 0) return;
+  const hand = gameState.players[0];
+  const allPlays = findAllPlays(hand);
+
+  if (!gameState.lastPlay || gameState.lastPlayPlayer === 0) {
+    // Free play - suggest lowest play
+    const singles = allPlays.filter(p => p.type.type === 'single').sort((a,b) => a.type.weight - b.type.weight);
+    const pairs = allPlays.filter(p => p.type.type === 'pair').sort((a,b) => a.type.weight - b.type.weight);
+    const suggested = singles[0] || pairs[0] || allPlays[0];
+    if (suggested) {
+      gameState.selectedCards = [...suggested.cards];
+      updateUI();
+    }
+  } else {
+    const beatable = allPlays.filter(p => canBeat(p.type, gameState.lastPlay.type));
+    const nonBombs = beatable.filter(p => p.type.type !== 'bomb' && p.type.type !== 'rocket');
+    const suggested = nonBombs[0] || beatable[0];
+    if (suggested) {
+      gameState.selectedCards = [...suggested.cards];
+      updateUI();
+    }
+  }
+}
+
+function endGame(winnerIdx) {
+  gameState.phase = 'gameover';
+  const isLandlord = winnerIdx === gameState.landlord;
+  const playerIsLandlord = gameState.landlord === 0;
+  const playerWon = (playerIsLandlord && isLandlord) || (!playerIsLandlord && !isLandlord && winnerIdx === 0);
+  const playerOnWinningTeam = winnerIdx === 0 ||
+    (winnerIdx !== gameState.landlord && gameState.landlord !== 0 && gameState.landlord >= 0);
+
+  // Actually determine if player won more carefully
+  let playerWin;
+  if (gameState.landlord === 0) {
+    // Player is landlord - wins if they go out first
+    playerWin = winnerIdx === 0;
+  } else if (gameState.landlord >= 0) {
+    // Player is farmer - wins if landlord loses
+    playerWin = winnerIdx !== gameState.landlord;
+    // If another farmer wins, player also wins
+  } else {
+    playerWin = winnerIdx === 0;
+  }
+
+  // Score calculation
+  const mult = gameState.highestBid;
+  let scoreChange = mult;
+  if (gameState.lastPlay && gameState.lastPlay.type.type === 'bomb' || gameState.lastPlay && gameState.lastPlay.type.type === 'rocket') {
+    // Spring (opponent played no cards) - double
+    // Simplified
+  }
+
+  if (playerWin) {
+    gameState.score += mult;
+    document.getElementById('gameOverTitle').innerHTML = '<span class="win">🎉 你赢了！</span>';
+    document.getElementById('gameOverDetail').textContent = `+${mult} 分 | 总积分: ${gameState.score}`;
+  } else {
+    gameState.score -= mult;
+    document.getElementById('gameOverTitle').innerHTML = '<span class="lose">😢 你输了</span>';
+    document.getElementById('gameOverDetail').textContent = `-${mult} 分 | 总积分: ${gameState.score}`;
+  }
+
+  document.getElementById('gameOverOverlay').style.display = 'flex';
+  enablePlayerActions(false);
+}
+
+function restartGame() {
+  document.getElementById('gameOverOverlay').style.display = 'none';
+  document.getElementById('biddingPanel').style.display = 'none';
+  gameState.round++;
+  gameState.selectedCards = [];
+  initGame();
+}
+
+// ============================================================
+// UI Helpers
+// ============================================================
+
+function getPlayerName(idx) {
+  const names = ['你', '电脑A', '电脑B'];
+  return names[idx];
+}
+
+function handTypeName(ht) {
+  if (!ht) return '无效';
+  const names = {
+    single: '单张', pair: '对子', triple: '三张', triple_one: '三带一',
+    triple_pair: '三带二', straight: '顺子', straight_pairs: '连对',
+    airplane: '飞机', airplane_single: '飞机带单', airplane_pair: '飞机带对',
+    four_two: '四带二', four_two_pair: '四带两对', bomb: '💣炸弹', rocket: '🚀火箭'
+  };
+  return names[ht.type] || ht.type;
+}
+
+function cardToHTML(card) {
+  const isRed = RED_SUITS.includes(card.suit) || card.rank === '👑';
+  const colorClass = isRed ? 'red' : 'black';
+  const suitSymbol = card.suit === '🃏' ? '🃏' : card.suit === '👑' ? '👑' : card.suit;
+  return `<div class="card ${colorClass}" data-id="${card.id}" onclick="toggleCard('${card.id}')">
+    <span class="rank">${card.rank}</span>
+    <span class="suit">${suitSymbol}</span>
+    <span class="center-suit">${suitSymbol}</span>
+  </div>`;
+}
+
+function cardToMiniHTML(card) {
+  const isRed = RED_SUITS.includes(card.suit) || card.rank === '👑';
+  const colorClass = isRed ? 'red' : 'black';
+  return `<div class="mini-card ${colorClass}">${card.rank}</div>`;
+}
+
+function updateUI() {
+  // Player hand
+  const handDiv = document.getElementById('playerHand');
+  const hand = gameState.players[0];
+  const selectedIds = gameState.selectedCards.map(c => c.id);
+
+  handDiv.innerHTML = sortCards(hand).map(c => {
+    const isRed = RED_SUITS.includes(c.suit) || c.rank === '👑';
+    const colorClass = isRed ? 'red' : 'black';
+    const suitSymbol = c.suit === '🃏' ? '🃏' : c.suit === '👑' ? '👑' : c.suit;
+    const selClass = selectedIds.includes(c.id) ? ' selected' : '';
+    return `<div class="card ${colorClass}${selClass}" data-id="${c.id}" onclick="toggleCard('${c.id}')">
+      <span class="rank">${c.rank}</span>
+      <span class="suit">${suitSymbol}</span>
+      <span class="center-suit">${suitSymbol}</span>
+    </div>`;
+  }).join('');
+
+  // Opponent card counts
+  document.getElementById('leftCardCount').textContent = `剩余: ${gameState.players[1].length} 张`;
+  document.getElementById('rightCardCount').textContent = `剩余: ${gameState.players[2].length} 张`;
+
+  // Roles
+  const leftRole = document.getElementById('leftRole');
+  const rightRole = document.getElementById('rightRole');
+  const playerRole = document.getElementById('playerRole');
+
+  leftRole.style.display = gameState.landlord >= 0 ? 'inline-block' : 'none';
+  rightRole.style.display = gameState.landlord >= 0 ? 'inline-block' : 'none';
+  playerRole.style.display = gameState.landlord >= 0 ? 'inline-block' : 'none';
+
+  if (gameState.landlord === 1) {
+    leftRole.textContent = '地主';
+    leftRole.className = 'role-badge landlord';
+    rightRole.textContent = '农民';
+    rightRole.className = 'role-badge farmer';
+    playerRole.textContent = '农民';
+    playerRole.className = 'role-badge farmer';
+  } else if (gameState.landlord === 2) {
+    leftRole.textContent = '农民';
+    leftRole.className = 'role-badge farmer';
+    rightRole.textContent = '地主';
+    rightRole.className = 'role-badge landlord';
+    playerRole.textContent = '农民';
+    playerRole.className = 'role-badge farmer';
+  } else if (gameState.landlord === 0) {
+    leftRole.textContent = '农民';
+    leftRole.className = 'role-badge farmer';
+    rightRole.textContent = '农民';
+    rightRole.className = 'role-badge farmer';
+    playerRole.textContent = '地主';
+    playerRole.className = 'role-badge landlord';
+  }
+
+  // Score
+  document.getElementById('roundInfo').textContent = `第 ${gameState.round} 局`;
+  document.getElementById('scoreInfo').textContent = `积分: ${gameState.score}`;
+}
+
+function toggleCard(id) {
+  if (gameState.currentPlayer !== 0 || gameState.phase !== 'playing') return;
+
+  const hand = gameState.players[0];
+  const card = hand.find(c => c.id === id);
+  if (!card) return;
+
+  const idx = gameState.selectedCards.findIndex(c => c.id === id);
+  if (idx >= 0) {
+    gameState.selectedCards.splice(idx, 1);
+  } else {
+    gameState.selectedCards.push(card);
+  }
+
+  updateUI();
+}
+
+function enablePlayerActions(enabled) {
+  document.getElementById('btnPlay').disabled = !enabled;
+  document.getElementById('btnPass').disabled = !enabled;
+  document.getElementById('btnHint').disabled = !enabled;
+
+  if (!enabled) {
+    gameState.selectedCards = [];
+  }
+
+  // Pass button only when there's something to beat
+  if (enabled && (!gameState.lastPlay || gameState.lastPlayPlayer === 0)) {
+    document.getElementById('btnPass').disabled = true;
+  }
+
+  updateUI();
+}
+
+function showMessage(msg) {
+  document.getElementById('message').textContent = msg;
+}
+
+function showPlayedCards(playerIdx, cards) {
+  const miniHTML = cards.map(c => cardToMiniHTML(c)).join('');
+  if (playerIdx === 1) {
+    document.getElementById('leftPlayed').innerHTML = miniHTML;
+    setTimeout(() => { document.getElementById('leftPlayed').innerHTML = ''; }, 3000);
+  } else if (playerIdx === 2) {
+    document.getElementById('rightPlayed').innerHTML = miniHTML;
+    setTimeout(() => { document.getElementById('rightPlayed').innerHTML = ''; }, 3000);
+  } else {
+    // Player's own played cards show briefly
+    const zone = document.getElementById('zoneLeft');
+    zone.innerHTML = miniHTML;
+    setTimeout(() => { zone.innerHTML = ''; }, 3000);
+  }
+}
+
+function highlightPass(playerIdx) {
+  const passHTML = '<span class="pass-text">不出</span>';
+  if (playerIdx === 1) {
+    document.getElementById('leftPlayed').innerHTML = passHTML;
+    setTimeout(() => { document.getElementById('leftPlayed').innerHTML = ''; }, 2000);
+  } else if (playerIdx === 2) {
+    document.getElementById('rightPlayed').innerHTML = passHTML;
+    setTimeout(() => { document.getElementById('rightPlayed').innerHTML = ''; }, 2000);
+  } else {
+    document.getElementById('zoneLeft').innerHTML = passHTML;
+    setTimeout(() => { document.getElementById('zoneLeft').innerHTML = ''; }, 2000);
+  }
+}
+
+// ============================================================
+// Initialize
+// ============================================================
+
+initGame();
+</script>
+</body>
+</html>
